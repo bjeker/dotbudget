@@ -2,16 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#d2cfc8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f0eee6">
 <title>dotbudget</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500&family=Inter:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:'Exo 2';src:url(fonts/exo-2-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:'Exo 2';src:url(fonts/exo-2-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:'Inter';src:url(fonts/inter-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:'Inter';src:url(fonts/inter-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:'Inter';src:url(fonts/inter-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:'DotSerif';src:url(fonts/source-serif-4-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:'Heros';src:url(fonts/texgyreheros-regular.otf);font-weight:400;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--bg:#d2cfc8;--ink:#3d4243;--mute:#6d7072;--orange:#ff5a1f;--red:#c2452d;--green:#2f7d4f}
+:root{--bg:#f0eee6;--ink:#3d4243;--mute:#6d7072;--orange:#ff5a1f;--red:#c2452d;--green:#2f7d4f}
 body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
 #app{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 button,input,select{font:inherit;color:inherit;border:0;background:none}
@@ -58,6 +64,44 @@ dialog::backdrop{background:#0006}
 label{display:block;font-size:12px;color:var(--mute);margin-top:14px}
 input,select{width:100%;margin-top:5px;padding:13px;border-radius:12px;background:#f2f2f2;font-size:16px;color:var(--ink)}
 [hidden]{display:none!important}
+
+/* Claude warmth + Notion flatness */
+:root{--bg:#f0eee6;--paper:#faf9f5;--ink:#2f2e2b;--mute:#73716a;--orange:#d97757;--red:#bf4d34;--line:#e5e2d8}
+body{background:var(--bg)}
+h2,.brand{font-family:DotSerif,Georgia,serif;font-weight:500;letter-spacing:0}
+.pill{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.plus{display:grid;place-items:center;background:var(--orange);border-radius:12px;padding:0}.plus svg{width:20px;height:20px;stroke-width:2.2;display:block}
+.icon{border-radius:10px}
+.sheet{background:var(--paper);border-top:1px solid var(--line);border-radius:18px 18px 0 0;margin-top:18px}
+nav{background:var(--paper);border-top:1px solid var(--line)}nav button.active{color:var(--orange)}
+.row{border-color:var(--line)}
+.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.btn{border-radius:10px;background:var(--orange)}.btn.alt{background:transparent;border:1px solid var(--line)}.btn.danger{background:none;color:var(--red)}
+.btn.warn{background:var(--red)}
+.ghost{width:100%;text-align:left;color:var(--mute);padding:12px 2px 0;font-size:14px}
+.ghost.solo{border:1px dashed #cfcbbd;border-radius:12px;padding:14px;margin-top:12px}
+/* receipt */
+.wrap{margin:0 22px;filter:drop-shadow(0 1px 1px #0000001f) drop-shadow(0 8px 14px #00000017)}
+.receipt{margin:0;box-shadow:none;padding:30px 20px 36px;color:#3d4243;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='420'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .012' numOctaves='4' seed='8'/%3E%3CfeDiffuseLighting surfaceScale='5' lighting-color='white'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.3'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E"),#fbfaf7;
+ --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x;
+ -webkit-mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x;mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x}
+.receipt:before{top:6px;width:27px;height:27px;background:linear-gradient(135deg,var(--bg) 50%,#d6d4ce 50%,#ecebe6);box-shadow:1px 1px 3px #0002}
+.mono{font-family:'Exo 2',sans-serif}
+.big,.row b,.sheet h2,.sheet .row>span{font-family:Heros,'Helvetica Neue',Arial,sans-serif;font-weight:400}
+.big .n{letter-spacing:-4px}.big,.row b,.sheet h2,.sheet .row>span:first-child{-webkit-text-stroke:.012em currentColor}.row small{-webkit-text-stroke:0}
+#dots i.on{background:#ff5a1f}
+/* popups */
+dialog{position:fixed;inset:auto 0 var(--kb,0px) 0;margin:0 auto;padding:0;background:var(--paper);border-radius:16px 16px 0 0;max-height:calc(var(--vh,100dvh) - 12px);overflow:auto;overscroll-behavior:contain}
+dialog form{padding:22px 20px 28px}
+dialog.pop{inset:0 0 var(--kb,0px) 0;margin:auto;width:min(340px,calc(100% - 40px));height:fit-content;border-radius:14px}
+dialog p{margin-top:10px;color:var(--mute);font-size:14px;line-height:1.5}
+input,select{background:#fff;border:1px solid var(--line);border-radius:8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;color:#37352f}
+.tags label{margin:0}.tags input{position:absolute;opacity:0;width:1px}.tags .tag{padding:8px 12px;font-size:14px;border:2px solid transparent}
+.tags input:checked+.tag{border-color:var(--ink)}.tags input:focus-visible+.tag{outline:2px solid var(--orange)}
+.row small .tag{margin-left:6px}
 </style>
 </head>
 <body>
@@ -66,16 +110,16 @@ input,select{width:100%;margin-top:5px;padding:13px;border-radius:12px;backgroun
     <header>
       <button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h9M12 17h9"/><circle cx="16" cy="7" r="3.5"/><circle cx="8" cy="17" r="3.5"/></svg></button>
       <button class="pill mono" id="period"></button>
-      <button class="plus" id="add" aria-label="Add transaction">+</button>
+      <button class="plus" id="add" aria-label="Add transaction"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
     </header>
-    <section class="receipt mono">
+    <div class="wrap"><section class="receipt mono">
       <div class="label" id="status"></div>
       <div class="big" id="big"></div><hr>
       <div class="line label"><span>Recent</span><span>Amt</span></div>
       <div id="recent"></div>
       <div id="dots"></div>
       <div class="label" style="letter-spacing:5px">*** Thank you ***</div>
-    </section>
+    </section></div>
     <section class="sheet">
       <div class="head"><h2>All transactions</h2><span class="sub" id="which"></span></div>
       <div id="carry"></div>
@@ -89,6 +133,7 @@ input,select{width:100%;margin-top:5px;padding:13px;border-radius:12px;backgroun
   </nav>
 </div>
 <dialog id="dlg"></dialog>
+<dialog id="pop" class="pop"></dialog>
 <script src="app.js"></script>
 </body>
 </html>
