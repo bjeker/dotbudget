@@ -16,6 +16,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 S=S||seed();
 const COLORS=['#fadec9','#d3e5ef','#dbeddb','#e8deee','#fdecc8','#f5e0e9','#e3e2e0'];
 (function migrate(){
+ S.invest=S.invest||[];if(S.necBudget===undefined)S.necBudget=null;if(S.invBudget===undefined)S.invBudget=null;
  S.expenses=S.expenses||[];S.biweekly=S.biweekly||[];S.accounts=S.accounts||[];
  S.periods.forEach((p,i)=>{if(!p.end)p.end=S.periods[i+1]&&S.periods[i+1].start>p.start?addDays(S.periods[i+1].start,-1):addDays(p.start,13)});
  S.expenses.forEach(e=>{if(e.account!==undefined){e.tag=tagFor(e.account);delete e.account}});
@@ -27,13 +28,28 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{popup('Cou
 
 const net=p=>p.tx.reduce((a,t)=>a+(t.type==='in'?t.amt:-t.amt),0);
 // Carry is computed, so edits to an old period flow into every later one.
-function totals(i){let carry=0,r;S.periods.forEach((p,k)=>{if(k>i)return;r={carry,bal:p.budget+carry+net(p)};carry=r.bal});return r}
+function totals(i){let carry=0,r;S.periods.forEach((p,k)=>{if(k>i)return;r={carry,bal:p.budget+(p.extra||0)+carry+net(p)};carry=r.bal});return r}
 const end=i=>S.periods[i].end;
 
 const DOTS=['1101011001011000110101100011','0101001101010010100100101010','1001011100010010010101101011','1101011001011010110100100001'];
 $('#dots').innerHTML=DOTS.join('').split('').map(v=>`<i class="${v==='1'?'on':''}"></i>`).join('');
 
+const darkQuery=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const dark=S.theme==='dark'||((S.theme||'system')==='system'&&darkQuery.matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.querySelector('meta[name=theme-color]').content=dark?'#1b1a18':'#f0eee6'}
+darkQuery.addEventListener('change',applyTheme);
+const themePicker=()=>`<label>Appearance</label><div class="seg">${['light','dark','system'].map(v=>`<label><input type="radio" name="theme" value="${v}" ${(S.theme||'system')===v?'checked':''}><span>${v[0].toUpperCase()+v.slice(1)}</span></label>`).join('')}</div>`;
+const total=l=>l.reduce((a,e)=>a+e.amt,0);
+// all budget figures are per paycheck; a month counts as two paychecks
+const necSpent=()=>total(S.biweekly)+Math.round(total(S.expenses)/2);
+const leftover=()=>S.necBudget==null?0:S.necBudget-necSpent();
+const perCheck=l=>Math.round(l.reduce((a,e)=>a+(e.freq==='month'?e.amt/2:e.amt),0));
 function render(){
+ applyTheme();
+ // only the latest period tracks the live leftover; earlier ones keep what they had
+ S.periods.at(-1).extra=leftover();
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
  const i=S.view,p=S.periods[i],{carry,bal}=totals(i),last=i===S.periods.length-1;
  $('#period').textContent=`Period ${dm(p.start)} – ${dm(end(i))}`;
  $('#status').textContent=bal<0?'Over budget':'Left to spend';
@@ -43,8 +59,9 @@ function render(){
  const tx=[...p.tx].reverse().sort((a,b)=>b.date.localeCompare(a.date));
  $('#recent').innerHTML=tx.slice(0,3).map(t=>`<div class="line"><span>${esc(t.name)}</span><span>${fmt(t.amt)}</span></div>`).join('')||'<div class="line"><span>No transactions yet</span></div>';
  $('#which').textContent=last?'This period':'Past period';
- $('#carry').innerHTML=`<div class="day mono"><span>Budget ${fmt(p.budget)}</span><span>Rolled over ${fmt(carry)}</span></div>`;
- $('#carry').hidden=i===0;
+ const line=(a,v)=>`<div class="day mono" style="margin-top:12px"><span>${a}</span><span>${fmt(v)}</span></div>`;
+ $('#carry').innerHTML=line('Budget',p.budget)+(p.extra?line('Necessities left over',p.extra):'')+(i?line('Rolled over',carry):'');
+ $('#carry').hidden=i===0&&!p.extra;
  let html='',day;
  for(const t of tx){
   if(t.date!==day){day=t.date;const sum=tx.filter(x=>x.date===day).reduce((a,x)=>a+(x.type==='in'?x.amt:-x.amt),0);
@@ -57,24 +74,58 @@ function render(){
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const short=s=>date(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const nextDue=s=>{const t=iso(new Date());while(s<t)s=addDays(s,14);return s};
-const sum=l=>l.reduce((a,e)=>a+e.amt,0);
 const left=(label,v)=>`<div class="head sub" style="margin-top:6px"><span>${label}</span><span style="color:var(${v<0?'--red':'--green'})">${fmt(v)}</span></div>`;
+const CAT={free:'#d97757',nec:'#6a8caf',inv:'#7a9e7e'};
+const status=(budget,spent)=>budget==null?'Tap to set a budget':budget-spent<0?`Over by ${fmt(spent-budget)}`:`${fmt(budget-spent)} left`;
+function budgetRow(kind,name,spent,budget,color,note,remain){
+ const pct=budget>0?Math.min(100,spent/budget*100):spent>0&&budget!=null?100:0,over=remain!=null?remain<0:budget!=null&&spent>budget;
+ return `<button class="budget" data-budget="${kind}"><div class="head"><span>${name} ✎</span><b>${budget==null?'Not set':fmt(budget)}</b></div>
+ <div class="bar"><i style="width:${pct}%;background:${over?'var(--red)':color}"></i></div><small>${fmt(spent)} spent · ${remain!=null?(remain<0?`Over by ${fmt(-remain)}`:`${fmt(remain)} left`):status(budget,spent)}</small>${note?`<small>${note}</small>`:''}</button>`;
+}
 function renderCats(){
- const bw=sum(S.biweekly),mo=sum(S.expenses),month=S.pay*2,acc={};
- S.biweekly.forEach(e=>acc[e.tag]=(acc[e.tag]||0)+e.amt*2);
- S.expenses.forEach(e=>acc[e.tag]=(acc[e.tag]||0)+e.amt);
+ const i=S.periods.length-1,p=S.periods[i],{carry,bal}=totals(i);
+ const free=total(p.tx.filter(t=>t.type==='out')),income=total(p.tx.filter(t=>t.type==='in'));
+ const nec=necSpent(),inv=perCheck(S.invest),all=free+nec+inv,extra=leftover();
+ let at=0;const parts=[['Free spending',free,CAT.free],['Necessities',nec,CAT.nec],['Investing',inv,CAT.inv]];
+ const grad=all?parts.map(([,v,c])=>{const from=at;at+=v/all*100;return `${c} ${from}% ${at}%`}).join(','):'var(--line) 0 100%';
  const row=(e,kind,when)=>`<button class="row" data-${kind}="${e.id}"><span>${esc(e.name)}<small>${when} ${tagHtml(e.tag)}</small></span><b>${fmt(e.amt)}</b></button>`;
+ const group=(type,label)=>{const l=S.invest.filter(e=>e.type===type);return `<h3><span>${label}</span><span>${fmt(perCheck(l))} / paycheck</span></h3>${l.map(e=>row(e,'inv',e.freq==='month'?'Monthly':'Every paycheck')).join('')}<button class="ghost" data-newinv="${type}">+ Add ${type==='espp'?'ESPP':'investment'}</button>`};
+ const acc={},addAcc=(l,m)=>l.forEach(e=>acc[e.tag]=(acc[e.tag]||0)+e.amt*m(e));
+ addAcc(S.biweekly,()=>2);addAcc(S.expenses,()=>1);addAcc(S.invest,e=>e.freq==='month'?1:2);
+ const unused=S.pay-all;
  $('#cats').innerHTML=`<div class="brand"><img src="icon.svg" alt="">dotbudget</div>
+ <div class="panel" style="margin:0 0 12px"><div class="head"><h2>Spending</h2><span class="sub">per paycheck</span></div>
+ <div class="chart"><div class="donut" role="img" aria-label="${parts.map(([n,v])=>n+' '+fmt(v)).join(', ')}" style="background:conic-gradient(${grad})"><div><span><b>${fmt(all)}</b>total</span></div></div>
+ <div class="legend">${parts.map(([n,v,c])=>`<p><i class="key" style="background:${c}"></i><span>${n}<br><b>${fmt(v)}</b></span>${all?Math.round(v/all*100):0}%</p>`).join('')}</div></div>
+ ${S.pay?left(unused<0?'Spending above pay':'Pay not yet spent',unused):''}</div>
  <div class="cards"><button class="card" data-pay><span class="sub">Biweekly pay ✎</span><strong>${fmt(S.pay)}</strong><small>Tap to edit</small></button>
- <div class="card"><span class="sub">Monthly pay</span><strong>${fmt(month)}</strong><small>2 checks · avg ${fmt(Math.round(S.pay*26/12))}</small></div></div>
- ${S.biweekly.length?`<div class="panel"><div class="head"><h2>Biweekly expenses</h2><b>${fmt(bw)}</b></div>${left('Left per paycheck',S.pay-bw)}
+ <div class="card"><span class="sub">Monthly pay</span><strong>${fmt(S.pay*2)}</strong><small>2 checks · avg ${fmt(Math.round(S.pay*26/12))}</small></div></div>
+ <div class="panel"><div class="head"><h2>Budgets</h2><span class="sub">per paycheck</span></div>
+ ${budgetRow('free','Free spending',free,S.budget,CAT.free,`${fmt(p.budget)} budget${extra?` ${extra<0?'−':'+'} ${fmt(Math.abs(extra))} necessities left over`:''}${carry?` ${carry<0?'−':'+'} ${fmt(Math.abs(carry))} rolled over`:''}${income?` + ${fmt(income)} income`:''}`,bal)}
+ ${budgetRow('nec','Necessities',nec,S.necBudget,CAT.nec,S.necBudget==null?'':`Left over ${fmt(extra)} goes to free spending`)}
+ ${budgetRow('inv','Investing',inv,S.invBudget,CAT.inv)}</div>
+ <div class="panel"><div class="head"><h2>Investing</h2><b>${fmt(inv)}</b></div>${group('espp','ESPP')}${group('investment','Investments')}</div>
+ ${S.biweekly.length?`<div class="panel"><div class="head"><h2>Biweekly expenses</h2><b>${fmt(total(S.biweekly))}</b></div>
  ${[...S.biweekly].sort((a,b)=>nextDue(a.date).localeCompare(nextDue(b.date))).map(e=>row(e,'bw','Next '+short(nextDue(e.date)))).join('')}
  <button class="ghost" data-newbw>+ Add biweekly expense</button></div>`:'<button class="ghost solo" data-newbw>+ Add biweekly expenses (optional)</button>'}
- <div class="panel"><div class="head"><h2>Monthly expenses</h2><b>${fmt(mo)}</b></div>${left(bw?'Left monthly, after both':'Left after expenses',month-mo-bw*2)}
+ <div class="panel"><div class="head"><h2>Monthly expenses</h2><b>${fmt(total(S.expenses))}</b></div>
  ${[...S.expenses].sort((a,b)=>a.day-b.day).map(e=>row(e,'exp','Due '+ord(e.day))).join('')||'<div class="empty">No expenses yet.</div>'}
  <button class="btn" data-newexp>Add expense</button></div>
  ${Object.keys(acc).length?`<div class="panel"><div class="head"><h2>By account</h2><span class="sub">per month</span></div>${Object.entries(acc).map(([k,v])=>`<div class="row"><span>${tagHtml(k)||'No account'}</span><b>${fmt(v)}</b></div>`).join('')}</div>`:''}
  <button class="ghost solo" data-tags>Manage account tags</button>`;
+}
+function editBudget(kind){
+ const [title,key]={free:['Free spending','budget'],nec:['Necessities','necBudget'],inv:['Investing','invBudget']}[kind];
+ sheet(title+' budget',money('Amount per paycheck','v',S[key],'0')+(kind==='free'?'<p>This is the start budget on the home page.</p>':kind==='nec'?'<p>Biweekly expenses plus half of monthly expenses count against this. The difference is added to free spending, or taken from it if you go over.</p>':''),
+ v=>{S[key]=cents(v.v);if(kind==='free')S.periods.at(-1).budget=S.budget});
+}
+function editInv(id,type){
+ const e=S.invest.find(x=>x.id===id),t=e?.type||type;
+ const opt=(v,l,c)=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`;
+ sheet(e?'Edit investing':'New investing',field('What is it','name',e?.name||(t==='espp'?'ESPP':''))+money('How much','amt',e?.amt)+
+ `<label>Category<select name="type">${opt('espp','ESPP',t)}${opt('investment','Investments',t)}</select></label><label>How often<select name="freq">${opt('check','Every paycheck',e?.freq)}${opt('month','Monthly',e?.freq)}</select></label>`+tagPicker(e?.tag),
+ v=>{const tag=v.newtag.trim()?tagFor(v.newtag):v.tag||'';delete v.newtag;const n={...v,tag,id:e?.id||uid(),amt:cents(v.amt)};e?Object.assign(e,n):S.invest.push(n)},
+ e&&(()=>S.invest=S.invest.filter(x=>x!==e)));
 }
 
 const dlg=$('#dlg'),pop=$('#pop');
@@ -131,7 +182,7 @@ function manageTags(){
  dlg.querySelectorAll('[data-edittag]').forEach(b=>b.onclick=()=>{const a=S.accounts.find(x=>x.id===b.dataset.edittag);
   sheet('Edit tag',field('Name','name',a.name),v=>{const n=v.name.trim();
    if(!n||S.accounts.some(x=>x!==a&&x.name.toLowerCase()===n.toLowerCase())){popup('Name unavailable','Use a name that no other tag has.');return false}a.name=n},
-  ()=>{S.accounts=S.accounts.filter(x=>x!==a);[...S.expenses,...S.biweekly].forEach(e=>{if(e.tag===a.id)e.tag=''})});
+  ()=>{S.accounts=S.accounts.filter(x=>x!==a);[...S.expenses,...S.biweekly,...S.invest].forEach(e=>{if(e.tag===a.id)e.tag=''})});
  });
 }
 function editDates(){
@@ -141,8 +192,11 @@ function editDates(){
  const f=dlg.querySelector('form');f.start.onchange=()=>{if(f.start.value)f.end.value=addDays(f.start.value,13)};
 }
 $('#add').onclick=()=>editTx();
-$('#settings').onclick=()=>sheet('Settings',money('Biweekly start budget','budget',S.budget,'0')+'<label>Applies to the current period and all new ones. Past periods keep their budget.</label>',
+$('#settings').onclick=()=>{sheet('Settings',themePicker()+money('Biweekly start budget','budget',S.budget,'0')+'<label>Applies to the current period and all new ones. Past periods keep their budget.</label>',
  v=>{S.budget=cents(v.budget);S.periods.at(-1).budget=S.budget});
+ // appearance applies on tap, without needing Save
+ dlg.querySelectorAll('[name=theme]').forEach(r=>r.onchange=()=>{S.theme=r.value;save()});
+};
 $('#period').onclick=()=>{
  sheet('Periods',S.periods.map((p,i)=>`<button type="button" class="row" data-view="${i}"><span>${dm(p.start)} – ${dm(end(i))}${i===S.view?' •':''}</span><b>${fmt(totals(i).bal)}</b></button>`).reverse().join('')+'<button type="button" class="btn" data-new>New period</button><button type="button" class="btn alt" data-dates>Edit dates of shown period</button>');
  dlg.querySelector('[data-dates]').onclick=editDates;
@@ -151,7 +205,7 @@ $('#period').onclick=()=>{
   const i=S.periods.length-1,prev=S.periods[i],bal=totals(i).bal;
   dlg.close();
   sheet('New period',field('Start date','start',addDays(prev.end,1),'type="date"')+
-  `<div class="row"><span>Start budget</span><b>${fmt(S.budget)}</b></div><div class="row"><span>Rolled over</span><b>${fmt(bal)}</b></div><div class="row"><span>New balance</span><b>${fmt(S.budget+bal)}</b></div>`,
+  `<div class="row"><span>Start budget</span><b>${fmt(S.budget)}</b></div><div class="row"><span>Necessities left over</span><b>${fmt(leftover())}</b></div><div class="row"><span>Rolled over</span><b>${fmt(bal)}</b></div><div class="row"><span>New balance</span><b>${fmt(S.budget+leftover()+bal)}</b></div>`,
   v=>{S.periods.push({start:v.start,end:addDays(v.start,13),budget:S.budget,tx:[]});S.view=S.periods.length-1});
  };
 };
@@ -163,9 +217,12 @@ document.addEventListener('click',e=>{
  if(d.bw)editExp(d.bw,true);
  if('newbw' in d)editExp(null,true);
  if('tags' in d)manageTags();
+ if(d.budget)editBudget(d.budget);
+ if(d.inv)editInv(d.inv);
+ if(d.newinv)editInv(null,d.newinv);
  if('pay' in d)sheet('Biweekly pay',money('Take-home per paycheck','pay',S.pay,'0'),v=>{S.pay=cents(v.pay)});
  if(d.tab){$('#home').style.display=d.tab==='home'?'flex':'none';$('#cats').hidden=d.tab!=='cats';
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));scrollTo(0,0)}
+  document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('active',x===b));scrollTo(0,0)}
 });
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
