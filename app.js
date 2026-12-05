@@ -31,8 +31,11 @@ const net=p=>p.tx.reduce((a,t)=>a+(t.type==='in'?t.amt:-t.amt),0);
 function totals(i){let carry=0,r;S.periods.forEach((p,k)=>{if(k>i)return;r={carry,bal:p.budget+(p.extra||0)+carry+net(p)};carry=r.bal});return r}
 const end=i=>S.periods[i].end;
 
-const DOTS=['1101011001011000110101100011','0101001101010010100100101010','1001011100010010010101101011','1101011001011010110100100001'];
-$('#dots').innerHTML=DOTS.join('').split('').map(v=>`<i class="${v==='1'?'on':''}"></i>`).join('');
+// decorative barcode
+let bx=0,bars='';for(const w of '31121311221132112131122311213112213'){bars+=`<rect x="${bx}" width="${w}" height="10"/>`;bx+=+w+1+(bx%3===0)}
+$('#barcode').innerHTML=`<svg aria-hidden="true" viewBox="0 0 ${bx} 10" preserveAspectRatio="none">${bars}</svg>`;
+const num=c=>fmt(c).replace('$','');
+const rl=(a,v)=>`<div class="rl"><span>${a}</span><span>${v}</span></div>`;
 
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const dark=S.theme==='dark'||((S.theme||'system')==='system'&&darkQuery.matches);
@@ -53,15 +56,11 @@ function render(){
  const i=S.view,p=S.periods[i],{carry,bal}=totals(i),last=i===S.periods.length-1;
  $('#period').textContent=`Period ${dm(p.start)} – ${dm(end(i))}`;
  $('#status').textContent=bal<0?'Over budget':'Left to spend';
- const [n,c]=fmt(Math.abs(bal)).slice(1).split('.');
- $('#big').innerHTML=`<span class="s">${bal<0?'–':''}$</span><span class="n">${n}</span><span class="c">.${c}</span>`;
- const len=$('#big .n').textContent.length;$('#big .n').style.fontSize=len>7?'44px':len>5?'60px':'72px';
+ $('#big').textContent=fmt(bal);
  const tx=[...p.tx].reverse().sort((a,b)=>b.date.localeCompare(a.date));
- $('#recent').innerHTML=tx.slice(0,3).map(t=>`<div class="line"><span>${esc(t.name)}</span><span>${fmt(t.amt)}</span></div>`).join('')||'<div class="line"><span>No transactions yet</span></div>';
+ $('#meta').textContent=`${dm(p.start)} – ${dm(end(i))}`;
+ $('#recent').innerHTML=(tx.slice(0,2).map(t=>rl(esc(t.name),(t.type==='in'?'+':'')+num(t.amt))).join('')||rl('No transactions yet',''));
  $('#which').textContent=last?'This period':'Past period';
- const line=(a,v)=>`<div class="day mono" style="margin-top:12px"><span>${a}</span><span>${fmt(v)}</span></div>`;
- $('#carry').innerHTML=line('Budget',p.budget)+(p.extra?line('Necessities left over',p.extra):'')+(i?line('Rolled over',carry):'');
- $('#carry').hidden=i===0&&!p.extra;
  let html='',day;
  for(const t of tx){
   if(t.date!==day){day=t.date;const sum=tx.filter(x=>x.date===day).reduce((a,x)=>a+(x.type==='in'?x.amt:-x.amt),0);
