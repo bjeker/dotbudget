@@ -38,11 +38,11 @@ const num=c=>fmt(c).replace('$','');
 const rl=(a,v)=>`<div class="rl"><span>${a}</span><span>${v}</span></div>`;
 
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const dark=S.theme==='dark'||((S.theme||'system')==='system'&&darkQuery.matches);
- document.documentElement.dataset.theme=dark?'dark':'light';
- document.querySelector('meta[name=theme-color]').content=dark?'#1b1a18':'#f0eee6'}
+function applyTheme(){const t=S.theme||'system',mode=t==='system'?(darkQuery.matches?'dark':'light'):t;
+ document.documentElement.dataset.theme=mode;
+ document.querySelector('meta[name=theme-color]').content={dark:'#1b1a18',light:'#f0eee6',pastel:'#bfe3ff'}[mode]}
 darkQuery.addEventListener('change',applyTheme);
-const themePicker=()=>`<label>Appearance</label><div class="seg">${['light','dark','system'].map(v=>`<label><input type="radio" name="theme" value="${v}" ${(S.theme||'system')===v?'checked':''}><span>${v[0].toUpperCase()+v.slice(1)}</span></label>`).join('')}</div>`;
+const themePicker=()=>`<label>Appearance</label><div class="seg">${['light','dark','pastel','system'].map(v=>`<label><input type="radio" name="theme" value="${v}" ${(S.theme||'system')===v?'checked':''}><span>${v[0].toUpperCase()+v.slice(1)}</span></label>`).join('')}</div>`;
 const total=l=>l.reduce((a,e)=>a+e.amt,0);
 // all budget figures are per paycheck; a month counts as two paychecks
 const necSpent=()=>total(S.biweekly)+Math.round(total(S.expenses)/2);

@@ -200,6 +200,22 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 #orbit .planet{fill:#d97757}#orbit .name{paint-order:stroke;stroke:var(--bg);stroke-width:3px}#orbit .core{stroke:var(--line)}
 #ginfo .day{margin-top:8px}
 #orbit svg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#orbit svg:active{cursor:grabbing}
+/* pastel theme */
+:root[data-theme=pastel]{color-scheme:light;--bg:#cfeaff;--paper:#fff;--ink:#4b3f72;--mute:#7d70a8;--orange:#e96ba3;--line:#eadff7;--red:#d0447b;--green:#2f7d6a}
+[data-theme=pastel] body,[data-theme=pastel] #graph{background:linear-gradient(#bfe3ff,#e6dcff 50%,#ffdcec) fixed}
+[data-theme=pastel] .receipt{background:#fff;--ink:#4b3f72;--mute:#7d70a8;color:#4b3f72}[data-theme=pastel] .receipt hr{border-color:#c9b8ef}[data-theme=pastel] .top .shop,[data-theme=pastel] .thanks{color:#8b6fd6}[data-theme=pastel] #big{color:#d9487f}
+[data-theme=pastel] #barcode{border-color:#f6bcd6;box-shadow:0 3px 0 #f6bcd6}[data-theme=pastel] #barcode svg{fill:#7c68b8}[data-theme=pastel] #barcode:before{color:#e96ba3}
+[data-theme=pastel] .sheet{border-radius:30px 30px 0 0}[data-theme=pastel] .pill{border-radius:30px}[data-theme=pastel] nav .plus{background:linear-gradient(135deg,#ff9fc4,#a98fe8);border-radius:50%}
+[data-theme=pastel] #orbit .ring{stroke:#8b6fd6}[data-theme=pastel] #orbit .planet{fill:#f68fbc;stroke:#fff;stroke-width:3}[data-theme=pastel] #orbit [data-k="1"] .planet,[data-theme=pastel] #orbit [data-k="4"] .planet{fill:#a58ee6}[data-theme=pastel] #orbit [data-k="2"] .planet,[data-theme=pastel] #orbit [data-k="5"] .planet{fill:#62b4ee}
+[data-theme=pastel] #orbit .planet.sel{stroke:#4b3f72}[data-theme=pastel] #orbit .tag-day rect{fill:#fff}[data-theme=pastel] #orbit .name{stroke:#fff}
+.buddy{display:none;position:relative;width:96px;pointer-events:none}.buddy svg{display:block;width:96px;height:auto;stroke:none}
+.buddy .open{opacity:0}.buddy.meowing .open{opacity:1}.buddy.meowing .mouth{opacity:0}
+.buddy.meowing .cat{animation:hop .45s ease}@keyframes hop{40%{transform:translateY(-7px)}}
+.bubble{position:absolute;right:88px;top:4px;padding:6px 12px;border-radius:14px 14px 2px 14px;background:#fff;color:#4b3f72;font:600 13px Inter,sans-serif;white-space:nowrap;box-shadow:0 3px 10px #4b3f7233}.bubble:empty{display:none}
+[data-theme=pastel] .buddy{display:block}[data-theme=pastel] .wrap{margin-top:94px}[data-theme=pastel] .wrap>.buddy{position:absolute;right:10px;top:-106px;z-index:2}
+#graph .buddy{margin:-4px auto 8px;flex:none}
+@media (prefers-reduced-motion:reduce){.buddy.meowing .cat{animation:none}}
+[data-theme=pastel] .wrap{filter:drop-shadow(0 8px 14px #6a52a52b)}
 </style>
 </head>
 <body>
@@ -210,7 +226,7 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
       <button class="pill mono" id="period"></button>
       <span class="icon" aria-hidden="true"></span>
     </header>
-    <div class="wrap"><section class="receipt mono">
+    <div class="wrap"><div class="buddy"></div><section class="receipt mono">
       <div class="top"><span class="shop">dotbudget</span><span class="meta" id="meta"></span></div><hr>
       <div class="rl total"><span id="status"></span><span id="big"></span></div><hr>
       <div id="recent"></div>
@@ -232,8 +248,9 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 </div>
 <dialog id="dlg"></dialog>
 <dialog id="pop" class="pop"></dialog>
-<dialog id="graph"><div class="ghead"><div><h2>Spending orbit</h2><span class="sub" id="gtitle"></span></div><button id="gclose" aria-label="Close">✕</button></div><div id="orbit"></div><div id="ginfo" aria-live="polite"></div></dialog>
+<dialog id="graph"><div class="ghead"><div><h2>Spending orbit</h2><span class="sub" id="gtitle"></span></div><button id="gclose" aria-label="Close">✕</button></div><div id="orbit"></div><div class="buddy"></div><div id="ginfo" aria-live="polite"></div></dialog>
 <script src="app.js"></script>
 <script src="graph.js"></script>
+<script src="mascot.js"></script>
 </body>
 </html>

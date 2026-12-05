@@ -55,11 +55,13 @@ addEventListener('pointerup',release);addEventListener('pointercancel',release);
 g.addEventListener('click',e=>{if(dragged&&box.contains(e.target)){e.stopImmediatePropagation();dragged=false}},true);
 function tap(e){
  const el=e.target.closest('[data-day],[data-tx-id],[data-reset]');if(!el)return;
+ const fromOrbit=box.contains(el);
  let sel;
  if(el.dataset.txId){const id=el.dataset.txId;pick=pick===id?null:id;day=pick?days.findIndex(x=>x.items.some(t=>t.id===id)):null;sel=`[data-tx-id="${id}"]`}
  else if(el.dataset.day){const k=+el.dataset.day;day=day===k&&!pick?null:k;pick=null;sel=`[data-day="${k}"]`}
  else{day=pick=null;sel='[data-reset]'}
  draw();
+ if(fromOrbit&&el.dataset.txId)window.meow?.();
  if(e.type==='keydown')box.querySelector(sel)?.focus();
 }
 g.addEventListener('click',tap);
