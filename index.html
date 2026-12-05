@@ -169,9 +169,6 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 /* clickable barcode */
 #barcode{display:block;width:calc(100% - 8px);height:66px;margin:20px 4px 8px;padding:10px 12px;border:1px solid #c9c8c2;border-radius:10px;background:#fff;box-shadow:0 3px 0 #c9c8c2;position:relative;overflow:hidden;transition:transform .1s,box-shadow .1s}
 #barcode:active{transform:translateY(3px);box-shadow:0 0 0 #c9c8c2}
-#barcode:after{content:"";position:absolute;top:5px;bottom:5px;left:8px;width:3px;border-radius:3px;background:#ff5a1f;box-shadow:0 0 10px 2px #ff5a1f99;animation:scan 2.4s ease-in-out infinite alternate}
-@keyframes scan{to{left:calc(100% - 11px)}}
-@media (prefers-reduced-motion:reduce){#barcode:after{animation:none;left:50%}}
 .tap{font-size:11px;letter-spacing:1.5px;color:#d4531f;margin-bottom:14px}
 #graph{inset:0;margin:auto;width:100%;max-width:480px;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:var(--bg);overflow:auto}
 .ghead{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 18px 4px}
@@ -195,7 +192,6 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 .rl.total{padding:7px 0 0;margin:0;gap:0}#status{font-size:10px}#big{font-size:34px;line-height:1.15}
 #barcode{height:36px;margin:10px 0 7px;padding:6px 30px 6px 12px;border-radius:8px;box-shadow:0 2px 0 #c9c8c2}
 #barcode:before{content:"›";position:absolute;right:11px;top:50%;translate:0 -54%;font:600 22px Inter,sans-serif;color:#d4531f}
-#barcode:after{animation-name:scan2}@keyframes scan2{to{left:calc(100% - 34px)}}
 .thanks{font-size:9px;letter-spacing:4px;color:var(--mute)}
 .sheet{margin-top:16px}
 #orbit .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}
@@ -203,6 +199,7 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 #orbit .tag-day{pointer-events:none}#orbit .tag-day rect{fill:var(--bg)}#orbit .tag-day text{font-size:9px;letter-spacing:1px;fill:var(--mute)}
 #orbit .planet{fill:#d97757}#orbit .name{paint-order:stroke;stroke:var(--bg);stroke-width:3px}#orbit .core{stroke:var(--line)}
 #ginfo .day{margin-top:8px}
+#orbit svg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#orbit svg:active{cursor:grabbing}
 </style>
 </head>
 <body>
