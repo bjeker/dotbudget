@@ -130,7 +130,7 @@ function editInv(id,type){
 
 const dlg=$('#dlg'),pop=$('#pop');
 function popup(title,msg,ok,onOk){
- pop.innerHTML=`<form method="dialog"><h2>${title}</h2><p>${esc(msg)}</p>${ok?`<button type="button" class="btn warn" data-ok>${ok}</button>`:''}<button class="btn alt">${ok?'Cancel':'OK'}</button></form>`;
+ pop.innerHTML=`<form method="dialog"><h2>${title}</h2><p>${esc(msg)}</p><div class="actions"><button class="btn alt">${ok?'Cancel':'OK'}</button>${ok?`<button type="button" class="btn warn" data-ok>${ok}</button>`:''}</div></form>`;
  if(ok)pop.querySelector('[data-ok]').onclick=()=>{pop.close();onOk()};
  if(!pop.open)pop.showModal();
 }
@@ -147,7 +147,7 @@ function reveal(){const a=document.activeElement;if(a&&a.closest('dialog')&&a.ma
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 document.addEventListener('focusin',()=>setTimeout(reveal,300));
 function sheet(title,body,onSave,onDelete){
- dlg.innerHTML=`<form><h2>${title}</h2>${body}${onSave?'<button class="btn">Save</button>':''}${onDelete?'<button type="button" class="btn danger" data-del>Delete</button>':''}<button type="button" class="btn alt" data-close>Cancel</button></form>`;
+ dlg.innerHTML=`<form><h2>${title}</h2>${body}<div class="actions"><button type="button" class="btn alt" data-close>Cancel</button>${onDelete?'<button type="button" class="btn danger" data-del>Delete</button>':''}${onSave?'<button class="btn" data-save>Save</button>':''}</div></form>`;
  const f=dlg.querySelector('form');
  f.onsubmit=e=>{e.preventDefault();if(onSave&&onSave(Object.fromEntries(new FormData(f)))!==false){dlg.close();save()}};
  f.querySelector('[data-close]').onclick=()=>dlg.close();

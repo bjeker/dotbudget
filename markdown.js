@@ -105,6 +105,6 @@ function importSheet(){
   const n=N.periods.reduce((a,p)=>a+p.tx.length,0),x=N.expenses.length+N.biweekly.length+N.invest.length;
   popup('Replace your data?',`This brings in ${N.periods.length} period${N.periods.length===1?'':'s'}, ${n} transaction${n===1?'':'s'} and ${x} expense or investing item${x===1?'':'s'}, and replaces what you have now.`,'Replace',()=>{S=N;dlg.close();save()});
   return false});
- const f=dlg.querySelector('form');f.querySelector('.btn').textContent='Import';
+ const f=dlg.querySelector('form');f.querySelector('[data-save]').textContent='Import';
  f.file.onchange=async()=>{const file=f.file.files[0];if(file)f.text.value=await file.text()};
 }
