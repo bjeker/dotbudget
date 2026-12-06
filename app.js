@@ -50,6 +50,7 @@ const leftover=()=>S.necBudget==null?0:S.necBudget-necSpent();
 const perCheck=l=>Math.round(l.reduce((a,e)=>a+(e.freq==='month'?e.amt/2:e.amt),0));
 function render(){
  applyTheme();
+ {const d=new Date();$('#today').innerHTML=d.toLocaleDateString('en-US',{weekday:'short'})+'<br>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
  // only the latest period tracks the live leftover; earlier ones keep what they had
  S.periods.at(-1).extra=leftover();
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
@@ -192,9 +193,8 @@ function editDates(){
 }
 $('#add').onclick=()=>editTx();
 $('#settings').onclick=()=>{sheet('Settings',themePicker()+money('Biweekly start budget','budget',S.budget,'0')+'<label>Applies to the current period and all new ones. Past periods keep their budget.</label>'+dataSection(),
- v=>{S.budget=cents(v.budget);S.periods.at(-1).budget=S.budget});
+ v=>{S.theme=v.theme||S.theme;S.budget=cents(v.budget);S.periods.at(-1).budget=S.budget});
  // appearance applies on tap, without needing Save
- dlg.querySelectorAll('[name=theme]').forEach(r=>r.onchange=()=>{S.theme=r.value;save()});
  wireData();
 };
 $('#period').onclick=()=>{
