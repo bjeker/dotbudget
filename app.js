@@ -92,7 +92,7 @@ function renderCats(){
  const acc={},addAcc=(l,m)=>l.forEach(e=>acc[e.tag]=(acc[e.tag]||0)+e.amt*m(e));
  addAcc(S.biweekly,()=>2);addAcc(S.expenses,()=>1);addAcc(S.invest,e=>e.freq==='month'?1:2);
  const unused=S.pay-all;
- $('#cats').innerHTML=`<div class="brand"><img src="icon.svg" alt="">dotbudget</div>
+ $('#cats').innerHTML=`<div class="brand"><img src="icon.svg" alt="">Dotbudget</div>
  <div class="panel" style="margin:0 0 12px"><div class="head"><h2>Spending</h2><span class="sub">per paycheck</span></div>
  <div class="chart"><div class="donut" role="img" aria-label="${parts.map(([n,v])=>n+' '+fmt(v)).join(', ')}" style="background:conic-gradient(${grad})"><div><span><b>${fmt(all)}</b>total</span></div></div>
  <div class="legend">${parts.map(([n,v,c])=>`<p><i class="key" style="background:${c}"></i><span>${n}<br><b>${fmt(v)}</b></span>${all?Math.round(v/all*100):0}%</p>`).join('')}</div></div>
@@ -191,10 +191,11 @@ function editDates(){
  const f=dlg.querySelector('form');f.start.onchange=()=>{if(f.start.value)f.end.value=addDays(f.start.value,13)};
 }
 $('#add').onclick=()=>editTx();
-$('#settings').onclick=()=>{sheet('Settings',themePicker()+money('Biweekly start budget','budget',S.budget,'0')+'<label>Applies to the current period and all new ones. Past periods keep their budget.</label>',
+$('#settings').onclick=()=>{sheet('Settings',themePicker()+money('Biweekly start budget','budget',S.budget,'0')+'<label>Applies to the current period and all new ones. Past periods keep their budget.</label>'+dataSection(),
  v=>{S.budget=cents(v.budget);S.periods.at(-1).budget=S.budget});
  // appearance applies on tap, without needing Save
  dlg.querySelectorAll('[name=theme]').forEach(r=>r.onchange=()=>{S.theme=r.value;save()});
+ wireData();
 };
 $('#period').onclick=()=>{
  sheet('Periods',S.periods.map((p,i)=>`<button type="button" class="row" data-view="${i}"><span>${dm(p.start)} – ${dm(end(i))}${i===S.view?' •':''}</span><b>${fmt(totals(i).bal)}</b></button>`).reverse().join('')+'<button type="button" class="btn" data-new>New period</button><button type="button" class="btn alt" data-dates>Edit dates of shown period</button>');

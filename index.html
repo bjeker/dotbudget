@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f0eee6">
-<title>dotbudget</title>
+<title>Dotbudget</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -216,6 +216,9 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 #graph .buddy{margin:-4px auto 8px;flex:none}
 @media (prefers-reduced-motion:reduce){.buddy.meowing .cat{animation:none}}
 [data-theme=pastel] .wrap{filter:drop-shadow(0 8px 14px #6a52a52b)}
+textarea{display:block;width:100%;margin-top:5px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font:13px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);resize:vertical}
+[data-theme=dark] textarea{background:#1f1e1c}
+.seg .btn{margin-top:0;flex:1}dialog input[type=file]{font-size:14px}
 </style>
 </head>
 <body>
@@ -227,7 +230,7 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
       <span class="icon" aria-hidden="true"></span>
     </header>
     <div class="wrap"><div class="buddy"></div><section class="receipt mono">
-      <div class="top"><span class="shop">dotbudget</span><span class="meta" id="meta"></span></div><hr>
+      <div class="top"><span class="shop">Dotbudget</span><span class="meta" id="meta"></span></div><hr>
       <div class="rl total"><span id="status"></span><span id="big"></span></div><hr>
       <div id="recent"></div>
       <button type="button" id="barcode" class="mono" aria-label="Open spending orbit"></button>
@@ -252,5 +255,6 @@ h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex
 <script src="app.js"></script>
 <script src="graph.js"></script>
 <script src="mascot.js"></script>
+<script src="markdown.js"></script>
 </body>
 </html>
