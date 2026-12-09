@@ -3,7 +3,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=s=>new Date(s+'T12:00');
 const addDays=(s,n)=>{const d=date(s);d.setDate(d.getDate()+n);return iso(d)};
-const dm=s=>s.slice(8)+'.'+s.slice(5,7);
+const dm=s=>s.slice(5,7)+'.'+s.slice(8);
 const fmt=c=>(c<0?'–':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cents=v=>Math.round(parseFloat(v)*100)||0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
