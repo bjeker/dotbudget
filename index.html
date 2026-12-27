@@ -1,265 +1,118 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f0eee6">
-<title>Dotbudget</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-<style>
-@font-face{font-family:'Exo 2';src:url(fonts/exo-2-latin-400-normal.woff2);font-weight:400;font-display:swap}
-@font-face{font-family:'Exo 2';src:url(fonts/exo-2-latin-500-normal.woff2);font-weight:500;font-display:swap}
-@font-face{font-family:'Inter';src:url(fonts/inter-latin-400-normal.woff2);font-weight:400;font-display:swap}
-@font-face{font-family:'Inter';src:url(fonts/inter-latin-500-normal.woff2);font-weight:500;font-display:swap}
-@font-face{font-family:'Inter';src:url(fonts/inter-latin-600-normal.woff2);font-weight:600;font-display:swap}
-@font-face{font-family:'DotSerif';src:url(fonts/source-serif-4-latin-500-normal.woff2);font-weight:500;font-display:swap}
-@font-face{font-family:'Heros';src:url(fonts/texgyreheros-regular.otf);font-weight:400;font-display:swap}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--bg:#f0eee6;--ink:#3d4243;--mute:#6d7072;--orange:#ff5a1f;--red:#c2452d;--green:#2f7d4f}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-#app{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-button,input,select{font:inherit;color:inherit;border:0;background:none}
-button{cursor:pointer}
-.mono{font-family:'Exo 2',system-ui,sans-serif;text-transform:uppercase}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 14px 14px}
-.icon{width:40px;height:40px;display:grid;place-items:center}
-.pill{background:#fff;border-radius:40px;padding:13px 16px;font-size:13px;letter-spacing:.5px}
-.plus{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-size:28px;font-weight:300;line-height:1}
-.receipt{margin:0 22px;background:linear-gradient(115deg,#f5f5f5,#ececec 35%,#f6f6f6 60%,#eee);padding:26px 20px 44px;position:relative;box-shadow:0 4px 18px #0001;text-align:center}
-.receipt:before{content:"";position:absolute;left:0;top:0;width:27px;height:27px;background:linear-gradient(135deg,var(--bg) 50%,#cfd0d3 50%)}
-.label{font-size:12px;letter-spacing:2px;color:var(--mute)}
-.big{display:flex;justify-content:center;align-items:flex-start;margin:18px 0 20px;font-weight:500;white-space:nowrap}
-.big .s{font-size:28px;margin-top:2px}.big .n{font-size:64px;letter-spacing:-3px;line-height:1}.big .c{font-size:28px;color:#8d9091;margin-top:2px}
-hr{border:0;border-top:1px dashed #aaa}
-.line{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-top:13px;text-align:left;letter-spacing:.5px}
-.line span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#dots{display:grid;grid-template-columns:repeat(28,1fr);gap:4px;margin:30px 0 14px}
-#dots i{aspect-ratio:1;border-radius:50%;background:#dcdcde}#dots i.on{background:var(--orange)}
-.sheet{background:#fff;border-radius:28px 28px 0 0;margin-top:-22px;position:relative;flex:1;padding:26px 20px 110px}
-h2{font-size:21px;font-weight:500;letter-spacing:-.5px}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.sub{font-size:13px;color:var(--mute)}
-.day{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);letter-spacing:1px;margin:24px 0 4px}
-.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #eee;text-align:left}
-.row b{font-weight:500;white-space:nowrap}.down{color:var(--red);margin-left:10px}.up{color:var(--green);margin-left:10px}
-.row small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
-.empty{padding:30px 0;color:var(--mute);text-align:center;font-size:14px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;display:flex;padding:10px 0 calc(16px + env(safe-area-inset-bottom))}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
-nav button.active{color:var(--ink);font-weight:500}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#cats{padding:24px 16px 110px}
-.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;margin-bottom:18px}.brand img{width:44px;height:44px;border-radius:11px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#f5f5f5;border-radius:16px;padding:16px;text-align:left}
-.card strong{display:block;font-size:21px;font-weight:500;margin-top:8px}
-.card small{color:var(--mute);font-size:11px}
-.panel{background:#fff;border-radius:22px;padding:20px;margin-top:12px}
-.btn{display:block;width:100%;padding:14px;border-radius:40px;background:var(--ink);color:#fff;margin-top:14px;font-weight:500;text-align:center}
-.btn.alt{background:#eee;color:var(--ink)}.btn.danger{background:none;color:var(--red)}
-dialog{border:0;border-radius:24px 24px 0 0;width:100%;max-width:480px;margin:auto auto 0;padding:22px 20px 28px;max-height:90dvh;color:var(--ink)}
-dialog::backdrop{background:#0006}
-label{display:block;font-size:12px;color:var(--mute);margin-top:14px}
-input,select{width:100%;margin-top:5px;padding:13px;border-radius:12px;background:#f2f2f2;font-size:16px;color:var(--ink)}
-[hidden]{display:none!important}
-
-/* Claude warmth + Notion flatness */
-:root{--bg:#f0eee6;--paper:#faf9f5;--ink:#2f2e2b;--mute:#73716a;--orange:#d97757;--red:#bf4d34;--line:#e5e2d8}
-body{background:var(--bg)}
-h2,.brand{font-family:DotSerif,Georgia,serif;font-weight:500;letter-spacing:0}
-.pill{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
-.plus{display:grid;place-items:center;background:var(--orange);border-radius:12px;padding:0}.plus svg{width:20px;height:20px;stroke-width:2.2;display:block}
-.icon{border-radius:10px}
-.sheet{background:var(--paper);border-top:1px solid var(--line);border-radius:18px 18px 0 0;margin-top:18px}
-nav{background:var(--paper);border-top:1px solid var(--line)}nav button.active{color:var(--orange)}
-.row{border-color:var(--line)}
-.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px}
-.btn{border-radius:10px;background:var(--orange)}.btn.alt{background:transparent;border:1px solid var(--line)}.btn.danger{background:none;color:var(--red)}
-.btn.warn{background:var(--red)}
-.ghost{width:100%;text-align:left;color:var(--mute);padding:12px 2px 0;font-size:14px}
-.ghost.solo{border:1px dashed #cfcbbd;border-radius:12px;padding:14px;margin-top:12px}
-/* receipt */
-.wrap{margin:0 22px;filter:drop-shadow(0 1px 1px #0000001f) drop-shadow(0 8px 14px #00000017)}
-.receipt{margin:0;box-shadow:none;padding:30px 20px 36px;color:#3d4243;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='520'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .012' numOctaves='4' seed='8'/%3E%3CfeDiffuseLighting surfaceScale='5' lighting-color='white'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.48'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E"),#fbfaf7;
- --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x;
- -webkit-mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x;mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x}
-.receipt:before{top:6px;width:27px;height:27px;background:linear-gradient(135deg,var(--bg) 50%,#d6d4ce 50%,#ecebe6);box-shadow:1px 1px 3px #0002}
-.mono{font-family:'Exo 2',sans-serif}
-.big,.row b,.sheet h2,.sheet .row>span{font-family:Heros,'Helvetica Neue',Arial,sans-serif;font-weight:400}
-.big .n{letter-spacing:-4px}.big,.row b,.sheet h2,.sheet .row>span:first-child{-webkit-text-stroke:.012em currentColor}.row small{-webkit-text-stroke:0}
-#dots i.on{background:#ff5a1f}
-/* popups */
-dialog{position:fixed;inset:auto 0 var(--kb,0px) 0;margin:0 auto;padding:0;background:var(--paper);border-radius:16px 16px 0 0;max-height:calc(var(--vh,100dvh) - 12px);overflow:auto;overscroll-behavior:contain}
-dialog form{padding:22px 20px 28px}
-dialog.pop{inset:0 0 var(--kb,0px) 0;margin:auto;width:min(340px,calc(100% - 40px));height:fit-content;border-radius:14px}
-dialog p{margin-top:10px;color:var(--mute);font-size:14px;line-height:1.5}
-input,select{background:#fff;border:1px solid var(--line);border-radius:8px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;color:#37352f}
-.tags label{margin:0}.tags input{position:absolute;opacity:0;width:1px}.tags .tag{padding:8px 12px;font-size:14px;border:2px solid transparent}
-.tags input:checked+.tag{border-color:var(--ink)}.tags input:focus-visible+.tag{outline:2px solid var(--orange)}
-.row small .tag{margin-left:6px}
-
-/* dark mode */
-:root{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1b1a18;--paper:#262522;--ink:#ecebe6;--mute:#a5a299;--line:#3b3934;--red:#e8745a;--green:#6cc28f}
-[data-theme=dark] input,[data-theme=dark] select{background:#1f1e1c}
-
-
-
-
-[data-theme=dark] .ghost.solo{border-color:#4b4944}
-[data-theme=dark] dialog{border:1px solid var(--line)}[data-theme=dark] dialog::backdrop{background:#000a}
-[data-theme=dark] .tag{color:#37352f}
-.seg{display:flex;gap:8px;margin-top:6px}.seg label{flex:1;margin:0;position:relative}.seg input{position:absolute;opacity:0}
-.seg span{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink)}
-.seg input:checked+span{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}.seg input:focus-visible+span{outline:2px solid var(--orange)}
-
-.receipt{--ink:#3d4243;--mute:#6d7072}
-nav{align-items:center}
-nav .plus{flex:0 0 56px;height:56px;border-radius:16px;color:#fff;align-items:center;justify-content:center}
-nav .plus svg{width:26px;height:26px}
-.chart{display:flex;align-items:center;gap:18px;margin-top:14px}
-.donut{width:132px;height:132px;flex:none;border-radius:50%;display:grid;place-items:center}
-.donut div{width:92px;height:92px;border-radius:50%;background:var(--paper);display:grid;place-content:center;text-align:center;font-size:11px;color:var(--mute)}
-.donut b{display:block;font-size:14px;color:var(--ink)}
-.legend{flex:1;font-size:13px}.legend p{display:flex;gap:8px;align-items:center;margin:9px 0}.legend span{flex:1}
-.key{width:10px;height:10px;border-radius:3px;flex:none}
-.budget{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}.budget:last-child{border:0;padding-bottom:0}
-.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:9px 0 6px}.bar i{display:block;height:100%}
-.budget small{display:block;font-size:12px;color:var(--mute);line-height:1.6}
-h3{font-size:13px;color:var(--mute);font-weight:600;margin-top:20px;display:flex;justify-content:space-between}
-
-/* receipt geometry matched to the reference: straight edges, clean dog-ear, tucked under the sheet */
-.wrap{position:relative;margin:0 22px;filter:drop-shadow(0 2px 3px #00000014) drop-shadow(0 10px 18px #0000001c)}
-.receipt{-webkit-mask:none;mask:none;clip-path:polygon(28px 0,100% 0,100% 100%,0 100%,0 28px);padding:32px 20px 56px}
-.receipt:before{display:none}
-.wrap:after{content:"";position:absolute;left:0;top:0;width:29px;height:29px;clip-path:polygon(100% 0,100% 100%,0 100%);
- background:linear-gradient(135deg,#f2f2f2 50%,#cdced1 51%,#e6e7e9);border-right:2px solid #c3c4c5;border-bottom:2px solid #c3c4c5}
-.sheet{margin-top:-22px}
-#dots{display:block;margin:30px 0 14px}
-#dots svg{display:block;width:100%;height:auto;stroke:none}
-#dots circle{fill:#dcdcde}#dots circle.on{fill:#ff5a1f}
-.big span{-webkit-text-stroke:.022em currentColor}
-.big .n{letter-spacing:-2px}
-.receipt{background-size:100% 100%;background-repeat:no-repeat}
-
-/* store receipt */
-.wrap:after{display:none}
-.receipt{clip-path:none;padding:30px 20px 28px;font-variant-numeric:tabular-nums;
- --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x;
- -webkit-mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x;
- mask:var(--z),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x}
-.shop{font-size:22px;font-weight:500;letter-spacing:6px}
-.meta{font-size:12px;letter-spacing:1px;color:var(--mute);margin:4px 0 14px}
-.receipt hr{margin:12px 0 0}
-.rl{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-top:10px;text-align:left;letter-spacing:.5px}
-.rl span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rl span:last-child{white-space:nowrap}
-.rl.total{font-size:17px;font-weight:500;border-top:3px double #8d9091;padding-top:12px;margin-top:12px;flex-wrap:wrap}
-#barcode{height:42px;margin:22px 12px 10px}#barcode svg{display:block;width:100%;height:100%;fill:#3d4243;stroke:none}
-.thanks{letter-spacing:5px}
-.sheet{margin-top:20px}
-.rl.total{flex-direction:column;align-items:center;gap:6px;border:0;padding:16px 0 4px;margin:0;text-align:center}
-#status{font-size:12px;letter-spacing:3px;color:var(--mute)}
-#big{font-size:46px;line-height:1.1;letter-spacing:0;max-width:100%}
-.head-row{color:var(--mute)}
-/* clickable barcode */
-#barcode{display:block;width:calc(100% - 8px);height:66px;margin:20px 4px 8px;padding:10px 12px;border:1px solid #c9c8c2;border-radius:10px;background:#fff;box-shadow:0 3px 0 #c9c8c2;position:relative;overflow:hidden;transition:transform .1s,box-shadow .1s}
-#barcode:active{transform:translateY(3px);box-shadow:0 0 0 #c9c8c2}
-.tap{font-size:11px;letter-spacing:1.5px;color:#d4531f;margin-bottom:14px}
-#graph{inset:0;margin:auto;width:100%;max-width:480px;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:var(--bg);overflow:auto}
-.ghead{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 18px 4px}
-#gclose{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
-#orbit svg{display:block;width:100%;height:auto;max-height:62dvh;stroke-width:1;stroke:none;fill:var(--ink)}
-#orbit .ring{fill:none;stroke:var(--line);stroke-dasharray:2 5}
-#orbit text{text-anchor:middle;font:500 11px Inter,sans-serif;fill:var(--ink)}
-#orbit .sum{font:500 16px DotSerif,serif}#orbit .dim{fill:var(--mute)}#orbit .on{fill:#fff;font-weight:600;font-size:12px}#orbit .small{font-size:10px;font-weight:400}
-#orbit .core{fill:var(--paper)}#orbit .sel{stroke:var(--ink);stroke-width:2.5}
-#orbit .node{cursor:pointer;outline:none}#orbit .node:focus-visible circle{stroke:var(--orange);stroke-width:3}
-.pop{animation:pop .3s both}@keyframes pop{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.pop{animation:none}}
-#ginfo{margin:4px 12px calc(20px + env(safe-area-inset-bottom));padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
-#ginfo p{margin:0;text-align:center}#ginfo .row.hit{background:var(--line);padding-left:8px;padding-right:8px;border-radius:8px}
-/* half-height receipt */
-.receipt{padding:18px 18px 14px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.top .shop{font-size:14px;letter-spacing:3px}.top .meta{margin:0;font-size:11px}
-.receipt hr{margin:7px 0 0}
-.rl{margin-top:6px;font-size:12px}
-.rl.total{padding:7px 0 0;margin:0;gap:0}#status{font-size:10px}#big{font-size:34px;line-height:1.15}
-#barcode{height:36px;margin:10px 0 7px;padding:6px 30px 6px 12px;border-radius:8px;box-shadow:0 2px 0 #c9c8c2}
-#barcode:before{content:"›";position:absolute;right:11px;top:50%;translate:0 -54%;font:600 22px Inter,sans-serif;color:#d4531f}
-.thanks{font-size:9px;letter-spacing:4px;color:var(--mute)}
-.sheet{margin-top:16px}
-#orbit .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}
-#orbit .ring.lit{stroke:var(--orange);stroke-dasharray:none}#orbit .node:focus-visible .hit{stroke:#d9775766}
-#orbit .tag-day{pointer-events:none}#orbit .tag-day rect{fill:var(--bg)}#orbit .tag-day text{font-size:9px;letter-spacing:1px;fill:var(--mute)}
-#orbit .planet{fill:#d97757}#orbit .name{paint-order:stroke;stroke:var(--bg);stroke-width:3px}#orbit .core{stroke:var(--line)}
-#ginfo .day{margin-top:8px}
-#orbit svg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#orbit svg:active{cursor:grabbing}
-/* pastel theme */
-:root[data-theme=pastel]{color-scheme:light;--bg:#cfeaff;--paper:#fff;--ink:#4b3f72;--mute:#7d70a8;--orange:#e96ba3;--line:#eadff7;--red:#d0447b;--green:#2f7d6a}
-[data-theme=pastel] body,[data-theme=pastel] #graph{background:linear-gradient(#bfe3ff,#e6dcff 50%,#ffdcec) fixed}
-[data-theme=pastel] .receipt{background:#fff;--ink:#4b3f72;--mute:#7d70a8;color:#4b3f72}[data-theme=pastel] .receipt hr{border-color:#c9b8ef}[data-theme=pastel] .top .shop,[data-theme=pastel] .thanks{color:#8b6fd6}[data-theme=pastel] #big{color:#d9487f}
-[data-theme=pastel] #barcode{border-color:#f6bcd6;box-shadow:0 3px 0 #f6bcd6}[data-theme=pastel] #barcode svg{fill:#7c68b8}[data-theme=pastel] #barcode:before{color:#e96ba3}
-[data-theme=pastel] .sheet{border-radius:30px 30px 0 0}[data-theme=pastel] .pill{border-radius:30px}[data-theme=pastel] nav .plus{background:linear-gradient(135deg,#ff9fc4,#a98fe8);border-radius:50%}
-[data-theme=pastel] #orbit .ring{stroke:#8b6fd6}[data-theme=pastel] #orbit .planet{fill:#f68fbc;stroke:#fff;stroke-width:3}[data-theme=pastel] #orbit [data-k="1"] .planet,[data-theme=pastel] #orbit [data-k="4"] .planet{fill:#a58ee6}[data-theme=pastel] #orbit [data-k="2"] .planet,[data-theme=pastel] #orbit [data-k="5"] .planet{fill:#62b4ee}
-[data-theme=pastel] #orbit .planet.sel{stroke:#4b3f72}[data-theme=pastel] #orbit .tag-day rect{fill:#fff}[data-theme=pastel] #orbit .name{stroke:#fff}
-.buddy{display:none;position:relative;width:96px;pointer-events:none}.buddy svg{display:block;width:96px;height:auto;stroke:none}
-.buddy .open{opacity:0}.buddy.meowing .open{opacity:1}.buddy.meowing .mouth{opacity:0}
-.buddy.meowing .cat{animation:hop .45s ease}@keyframes hop{40%{transform:translateY(-7px)}}
-.bubble{position:absolute;right:88px;top:4px;padding:6px 12px;border-radius:14px 14px 2px 14px;background:#fff;color:#4b3f72;font:600 13px Inter,sans-serif;white-space:nowrap;box-shadow:0 3px 10px #4b3f7233}.bubble:empty{display:none}
-[data-theme=pastel] .buddy{display:block}[data-theme=pastel] .wrap{margin-top:94px}[data-theme=pastel] .wrap>.buddy{position:absolute;right:10px;top:-106px;z-index:2}
-#graph .buddy{margin:-4px auto 8px;flex:none}
-@media (prefers-reduced-motion:reduce){.buddy.meowing .cat{animation:none}}
-[data-theme=pastel] .wrap{filter:drop-shadow(0 8px 14px #6a52a52b)}
-textarea{display:block;width:100%;margin-top:5px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font:13px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);resize:vertical}
-[data-theme=dark] textarea{background:#1f1e1c}
-.seg .btn{margin-top:0;flex:1}dialog input[type=file]{font-size:14px}
-.today{min-width:40px;font-size:12px;letter-spacing:1px;color:var(--mute);line-height:1.3;text-align:left}
-/* iPhone-style pill buttons; Cancel, Delete and Save share one row */
-.btn,.btn.alt,.btn.danger,.btn.warn{border-radius:999px}
-.btn.danger{background:#f8e1db;color:var(--red)}[data-theme=dark] .btn.danger{background:#43271f}
-.actions{display:flex;gap:10px;margin-top:22px}.actions .btn{flex:1;margin-top:0;padding:14px 6px;min-width:0}
-</style>
+  <meta charset="utf-8">
+  <!-- Security: only this app's own files may load or run, and nothing can be sent elsewhere -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f0eee6">
+  <title>Dotbudget</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="app">
-  <main id="home" style="display:flex;flex-direction:column;flex:1">
-    <header>
-      <span class="today mono" id="today"></span>
-      <button class="pill mono" id="period"></button>
-      <button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h9M12 17h9"/><circle cx="16" cy="7" r="3.5"/><circle cx="8" cy="17" r="3.5"/></svg></button>
-    </header>
-    <div class="wrap"><div class="buddy"></div><section class="receipt mono">
-      <div class="top"><span class="shop">Dotbudget</span><span class="meta" id="meta"></span></div><hr>
-      <div class="rl total"><span id="status"></span><span id="big"></span></div><hr>
-      <div id="recent"></div>
-      <button type="button" id="barcode" class="mono" aria-label="Open spending orbit"></button>
-      <div class="thanks">*** Thank you ***</div>
-    </section></div>
-    <section class="sheet">
-      <div class="head"><h2>All transactions</h2><span class="sub" id="which"></span></div>
-      
-      <div id="list"></div>
-    </section>
-  </main>
-  <main id="cats" hidden></main>
-  <nav>
-    <button data-tab="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 21v-4a3 3 0 016 0v4"/></svg>Home</button>
-    <button class="plus" id="add" aria-label="Add transaction"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
-    <button data-tab="cats"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Categories</button>
-  </nav>
-</div>
-<dialog id="dlg"></dialog>
-<dialog id="pop" class="pop"></dialog>
-<dialog id="graph"><div class="ghead"><div><h2>Spending orbit</h2><span class="sub" id="gtitle"></span></div><button id="gclose" aria-label="Close">✕</button></div><div id="orbit"></div><div class="buddy"></div><div id="ginfo" aria-live="polite"></div></dialog>
-<script src="app.js"></script>
-<script src="graph.js"></script>
-<script src="mascot.js"></script>
-<script src="markdown.js"></script>
+  <div id="app">
+
+    <!-- Home tab: the receipt and the list of transactions -->
+    <main id="home">
+      <header>
+        <span class="today mono" id="today"></span>
+        <button class="pill mono" id="period"></button>
+        <button class="icon" id="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h9M12 17h9"/>
+            <circle cx="16" cy="7" r="3.5"/>
+            <circle cx="8" cy="17" r="3.5"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="wrap">
+        <div class="buddy"></div>
+        <section class="receipt mono">
+          <div class="top">
+            <span class="shop">Dotbudget</span>
+            <span class="meta" id="meta"></span>
+          </div>
+          <hr>
+          <div class="rl total">
+            <span id="status"></span>
+            <span id="big"></span>
+          </div>
+          <hr>
+          <div id="recent"></div>
+          <button type="button" id="barcode" class="mono" aria-label="Open spending orbit"></button>
+          <div class="thanks">*** Thank you ***</div>
+        </section>
+      </div>
+
+      <section class="sheet">
+        <div class="head">
+          <h2>All transactions</h2>
+          <span class="sub" id="which"></span>
+        </div>
+        <div id="list"></div>
+      </section>
+    </main>
+
+    <!-- Categories tab: filled in by js/categories.js -->
+    <main id="cats" hidden></main>
+
+    <nav>
+      <button data-tab="home" class="active">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 21v-4a3 3 0 016 0v4"/></svg>
+        Home
+      </button>
+      <button class="plus" id="add" aria-label="Add transaction">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+      </button>
+      <button data-tab="cats">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+        Categories
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bottom sheet used for every form -->
+  <dialog id="dlg"></dialog>
+
+  <!-- Small popup for warnings and confirmations -->
+  <dialog id="pop" class="pop"></dialog>
+
+  <!-- Spending orbit, opened by tapping the barcode -->
+  <dialog id="graph">
+    <div class="ghead">
+      <div>
+        <h2>Spending orbit</h2>
+        <span class="sub" id="gtitle"></span>
+      </div>
+      <button id="gclose" aria-label="Close">✕</button>
+    </div>
+    <div id="orbit"></div>
+    <div class="buddy"></div>
+    <div id="ginfo" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Plain scripts that share globals, so the order matters. main.js starts the app. -->
+  <script src="js/util.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/dialogs.js"></script>
+  <script src="js/editors.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/orbit.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
